@@ -1,0 +1,57 @@
+name: Build CashMax iOS (unsigned)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: Подготовка проекта
+        run: |
+          set -e
+          if [ ! -f CashMax.html ] || [ "$(wc -c < CashMax.html)" -lt 200000 ]; then
+            curl -fsSL -A "Mozilla/5.0" -o /tmp/cm.b64 https://dpaste.org/zUqkF/raw
+            base64 -d /tmp/cm.b64 > /tmp/cm.gz
+            gunzip -c /tmp/cm.gz > CashMax.html
+          fi
+          [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "93762939af9e9f854957b7b874fe8c29" ] || { echo 'MD5 не совпал — прерываю'; exit 1; }
+          mkdir -p www
+          cp CashMax.html www/index.html
+          [ -f package.json ] || npm init -y
+          printf '%s\n' '{ "appId": "ru.cashmax.app", "appName": "CashMax", "webDir": "www" }' > capacitor.config.json
+          npm install
+          npm install --save-dev @capacitor/cli@^6.2.0 @capacitor/ios@^6.2.0
+          npx cap add ios
+          npx cap sync ios
+      - name: Сохранить приложение в репозиторий (для будущих сборок без внешних ссылок)
+        run: |
+          [ -f CashMax.html ] && [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "93762939af9e9f854957b7b874fe8c29" ] || exit 0
+          git config user.email "cashmax-bot@users.noreply.github.com"
+          git config user.name "cashmax-bot"
+          git add CashMax.html
+          if ! git diff --cached --quiet; then
+            git commit -m "app: CashMax.html — постоянная копия для будущих сборок"
+            git push origin main || echo 'push не удался — приложение остаётся на dpaste'
+          else
+            echo 'CashMax.html уже в репозитории'
+          fi
+      - name: Сборка .app (без подписи)
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" build
+          APP=$(find build/Build/Products/Release -name 'App.app' -type d | head -n1)
+          mkdir -p ../../out && cp -R "$APP" ../../out/
+          cd ../../out && zip -rq CashMax-iOS-unsigned.zip App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CashMax-iOS-unsigned
+          path: out/CashMax-iOS-unsigned.zip
