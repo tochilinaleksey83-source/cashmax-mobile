@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
@@ -16,11 +16,7 @@ jobs:
       - name: Подготовка проекта
         run: |
           set -e
-          if [ ! -f CashMax.html ] || [ "$(wc -c < CashMax.html)" -lt 200000 ]; then
-            curl -fsSL -A "Mozilla/5.0" -o /tmp/cm.b64 https://dpaste.org/zUqkF/raw
-            base64 -d /tmp/cm.b64 > /tmp/cm.gz
-            gunzip -c /tmp/cm.gz > CashMax.html
-          fi
+          [ -f CashMax.html ] || { echo 'CashMax.html нет в репозитории'; exit 1; }
           [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "93762939af9e9f854957b7b874fe8c29" ] || { echo 'MD5 не совпал — прерываю'; exit 1; }
           mkdir -p www
           cp CashMax.html www/index.html
@@ -30,18 +26,6 @@ jobs:
           npm install --save-dev @capacitor/cli@^6.2.0 @capacitor/ios@^6.2.0
           npx cap add ios
           npx cap sync ios
-      - name: Сохранить приложение в репозиторий (для будущих сборок без внешних ссылок)
-        run: |
-          [ -f CashMax.html ] && [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "93762939af9e9f854957b7b874fe8c29" ] || exit 0
-          git config user.email "cashmax-bot@users.noreply.github.com"
-          git config user.name "cashmax-bot"
-          git add CashMax.html
-          if ! git diff --cached --quiet; then
-            git commit -m "app: CashMax.html — постоянная копия для будущих сборок"
-            git push origin main || echo 'push не удался — приложение остаётся на dpaste'
-          else
-            echo 'CashMax.html уже в репозитории'
-          fi
       - name: Сборка .app (без подписи)
         run: |
           cd ios/App
