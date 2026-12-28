@@ -1,4 +1,4 @@
-# kit/.github/workflows/android-apk.yml — v16: CashMax v2.6.0 (напоминания; kit UVfqp — регистрация по классу NotificationBridge)
+# kit/.github/workflows/android-apk.yml — v17: CashMax v2.6.0 (напоминания; kit MTnZB — мост переписан на Java)
 name: Build CashMax APK
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           cp CashMax.html www/index.html
           kok=0
           for i in 1 2 3 4; do
-            if curl -fsSL -A "Mozilla/5.0" -o /tmp/kit.b64 https://dpaste.org/UVfqp/raw; then kok=1; break; fi
+            if curl -fsSL -A "Mozilla/5.0" -o /tmp/kit.b64 https://dpaste.org/MTnZB/raw; then kok=1; break; fi
             echo "Попытка $i: dpaste kit не ответил — жду 20 секунд"; sleep 20
           done
           [ "$kok" = 1 ] || { echo 'dpaste kit недоступен после 4 попыток — прерываю'; exit 1; }
@@ -55,7 +55,7 @@ jobs:
             exit 1
           fi
           test -s capacitor/apply-notify-android.sh
-          test -s capacitor/NotificationBridge.kt
+          test -s capacitor/NotificationBridge.java
           [ -f package.json ] || npm init -y
           [ -f capacitor.config.json ] || printf '%s\n' '{ "appId": "ru.cashmax.app", "appName": "CashMax", "webDir": "www" }' > capacitor.config.json
           npm install
