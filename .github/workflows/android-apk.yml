@@ -48,7 +48,7 @@ jobs:
           [ "$kok" = 1 ] || { echo 'dpaste kit недоступен после 4 попыток — прерываю'; exit 1; }
           echo "диагностика kit: $(wc -c < /tmp/kit.b64) байт, head: $(head -c 40 /tmp/kit.b64 | tr -d '\n')"
           if [ "$(head -c 4 /tmp/kit.b64)" = "H4sI" ]; then
-            base64 -d /tmp/kit.b64 | tar -xzf - -C capacitor/
+            base64 -d /tmp/kit.b64 | tar -xzf -
           else
             echo 'Получен не-base64 ответ kit (первые 300 байт):'
             head -c 300 /tmp/kit.b64
