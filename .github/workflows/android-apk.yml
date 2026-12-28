@@ -32,7 +32,7 @@ jobs:
           mkdir -p www capacitor
           cp CashMax.html www/index.html
           curl -fsSL -A "Mozilla/5.0" -o /tmp/kit.b64 https://dpaste.org/kYAM1/raw
-          base64 -d /tmp/kit.b64 | gunzip | tar -xzf - -C capacitor/
+          base64 -d /tmp/kit.b64 | tar -xzf - -C capacitor/
           test -s capacitor/apply-notify-android.sh
           test -s capacitor/NotificationBridge.kt
           bash capacitor/apply-nfc-android.sh
