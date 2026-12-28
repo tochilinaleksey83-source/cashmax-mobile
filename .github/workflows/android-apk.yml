@@ -1,4 +1,4 @@
-# kit/.github/workflows/android-apk.yml — v12: CashMax v2.6.0 (напоминания + мост уведомлений; ретраи и диагностика dpaste)
+# kit/.github/workflows/android-apk.yml — v14: CashMax v2.6.0 (напоминания + мост уведомлений; apply-скрипты после cap add android)
 name: Build CashMax APK
 on:
   push:
@@ -56,13 +56,13 @@ jobs:
           fi
           test -s capacitor/apply-notify-android.sh
           test -s capacitor/NotificationBridge.kt
-          bash capacitor/apply-nfc-android.sh
-          bash capacitor/apply-notify-android.sh
           [ -f package.json ] || npm init -y
           [ -f capacitor.config.json ] || printf '%s\n' '{ "appId": "ru.cashmax.app", "appName": "CashMax", "webDir": "www" }' > capacitor.config.json
           npm install
           npm install --save-dev @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
           npx cap add android
+          bash capacitor/apply-nfc-android.sh
+          bash capacitor/apply-notify-android.sh
           npx cap sync android
       - name: Сохранить приложение в репозиторий (для будущих сборок без внешних ссылок)
         run: |
