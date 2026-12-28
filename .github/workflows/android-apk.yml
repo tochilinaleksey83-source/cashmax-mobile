@@ -1,4 +1,4 @@
-# kit/.github/workflows/android-apk.yml — v11: CashMax v2.6.0 (напоминания + мост уведомлений, ретраи dpaste)
+# kit/.github/workflows/android-apk.yml — v12: CashMax v2.6.0 (напоминания + мост уведомлений; ретраи и диагностика dpaste)
 name: Build CashMax APK
 on:
   push:
@@ -28,10 +28,14 @@ jobs:
             echo "Попытка $i: dpaste не ответил — жду 20 секунд"; sleep 20
           done
           [ "$ok" = 1 ] || { echo 'dpaste недоступен после 4 попыток — прерываю'; exit 1; }
-          if [ "$(md5sum CashMax.html 2>/dev/null | cut -d' ' -f1)" != "$WANT" ]; then
-            echo 'Копия в репозитории устарела — обновляю с dpaste'
+          echo "диагностика: $(wc -c < /tmp/cm.b64) байт, head: $(head -c 40 /tmp/cm.b64 | tr -d '\n')"
+          if [ "$(head -c 4 /tmp/cm.b64)" = "H4sI" ]; then
             base64 -d /tmp/cm.b64 > /tmp/cm.gz
             gunzip -c /tmp/cm.gz > CashMax.html
+          else
+            echo 'Получен не-base64 ответ (проверь первые 300 байт ниже):'
+            head -c 300 /tmp/cm.b64
+            exit 1
           fi
           [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "$WANT" ] || { echo 'MD5 не совпал — прерываю'; exit 1; }
           mkdir -p www capacitor
@@ -42,7 +46,14 @@ jobs:
             echo "Попытка $i: dpaste kit не ответил — жду 20 секунд"; sleep 20
           done
           [ "$kok" = 1 ] || { echo 'dpaste kit недоступен после 4 попыток — прерываю'; exit 1; }
-          base64 -d /tmp/kit.b64 | tar -xzf - -C capacitor/
+          echo "диагностика kit: $(wc -c < /tmp/kit.b64) байт, head: $(head -c 40 /tmp/kit.b64 | tr -d '\n')"
+          if [ "$(head -c 4 /tmp/kit.b64)" = "H4sI" ]; then
+            base64 -d /tmp/kit.b64 | tar -xzf - -C capacitor/
+          else
+            echo 'Получен не-base64 ответ kit (первые 300 байт):'
+            head -c 300 /tmp/kit.b64
+            exit 1
+          fi
           test -s capacitor/apply-notify-android.sh
           test -s capacitor/NotificationBridge.kt
           bash capacitor/apply-nfc-android.sh
