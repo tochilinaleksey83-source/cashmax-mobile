@@ -1,4 +1,4 @@
-# kit/.github/workflows/android-apk.yml — v8: обновление приложения по md5 (26f360bd…, CashMax v2.5.0)
+# kit/.github/workflows/android-apk.yml — v9: CashMax v2.5.1 (OCR категорий)
 name: Build CashMax APK
 on:
   push:
@@ -21,10 +21,10 @@ jobs:
       - name: Подготовка проекта
         run: |
           set -e
-          WANT=26f360bd2fa9f4edea4f41efc4cfaecf
+          WANT=2e14400f2506799b1128e52a1800a593
           if [ "$(md5sum CashMax.html 2>/dev/null | cut -d' ' -f1)" != "$WANT" ]; then
             echo 'Копия в репозитории устарела — обновляю с dpaste'
-            curl -fsSL -A "Mozilla/5.0" -o /tmp/cm.b64 https://dpaste.org/z5Kzb/raw
+            curl -fsSL -A "Mozilla/5.0" -o /tmp/cm.b64 https://dpaste.org/3K1Dk/raw
             base64 -d /tmp/cm.b64 > /tmp/cm.gz
             gunzip -c /tmp/cm.gz > CashMax.html
           fi
@@ -40,12 +40,12 @@ jobs:
           npx cap sync android
       - name: Сохранить приложение в репозиторий (для будущих сборок без внешних ссылок)
         run: |
-          [ -f CashMax.html ] && [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "26f360bd2fa9f4edea4f41efc4cfaecf" ] || exit 0
+          [ -f CashMax.html ] && [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "2e14400f2506799b1128e52a1800a593" ] || exit 0
           git config user.email "cashmax-bot@users.noreply.github.com"
           git config user.name "cashmax-bot"
           git add CashMax.html
           if ! git diff --cached --quiet; then
-            git commit -m "app: CashMax.html v2.5.0 — постоянная копия для будущих сборок"
+            git commit -m "app: CashMax.html v2.5.1 — OCR категорий, постоянная копия для сборок"
             git push origin main || echo 'push не удался — приложение остаётся на dpaste'
           else
             echo 'CashMax.html уже в репозитории'
