@@ -1,4 +1,4 @@
-# kit/.github/workflows/android-apk.yml — v17: CashMax v2.6.0 (напоминания; kit MTnZB — мост переписан на Java)
+# kit/.github/workflows/android-apk.yml — v18: CashMax v2.6.0 (напоминания; kit FyZXd — Java-мост без лишних try/catch)
 name: Build CashMax APK
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           cp CashMax.html www/index.html
           kok=0
           for i in 1 2 3 4; do
-            if curl -fsSL -A "Mozilla/5.0" -o /tmp/kit.b64 https://dpaste.org/MTnZB/raw; then kok=1; break; fi
+            if curl -fsSL -A "Mozilla/5.0" -o /tmp/kit.b64 https://dpaste.org/FyZXd/raw; then kok=1; break; fi
             echo "Попытка $i: dpaste kit не ответил — жду 20 секунд"; sleep 20
           done
           [ "$kok" = 1 ] || { echo 'dpaste kit недоступен после 4 попыток — прерываю'; exit 1; }
