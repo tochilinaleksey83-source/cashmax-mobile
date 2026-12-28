@@ -1,4 +1,4 @@
-# kit/.github/workflows/android-apk.yml — v9: CashMax v2.5.1 (OCR категорий)
+# kit/.github/workflows/android-apk.yml — v10: CashMax v2.6.0 (напоминания + мост уведомлений)
 name: Build CashMax APK
 on:
   push:
@@ -21,31 +21,36 @@ jobs:
       - name: Подготовка проекта
         run: |
           set -e
-          WANT=2e14400f2506799b1128e52a1800a593
+          WANT=2c15f43392cf6c4cc6b64d3d756a0fe7
           if [ "$(md5sum CashMax.html 2>/dev/null | cut -d' ' -f1)" != "$WANT" ]; then
             echo 'Копия в репозитории устарела — обновляю с dpaste'
-            curl -fsSL -A "Mozilla/5.0" -o /tmp/cm.b64 https://dpaste.org/3K1Dk/raw
+            curl -fsSL -A "Mozilla/5.0" -o /tmp/cm.b64 https://dpaste.org/VtVHY/raw
             base64 -d /tmp/cm.b64 > /tmp/cm.gz
             gunzip -c /tmp/cm.gz > CashMax.html
           fi
           [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "$WANT" ] || { echo 'MD5 не совпал — прерываю'; exit 1; }
-          mkdir -p www
+          mkdir -p www capacitor
           cp CashMax.html www/index.html
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/kit.b64 https://dpaste.org/kYAM1/raw
+          base64 -d /tmp/kit.b64 | gunzip | tar -xzf - -C capacitor/
+          test -s capacitor/apply-notify-android.sh
+          test -s capacitor/NotificationBridge.kt
+          bash capacitor/apply-nfc-android.sh
+          bash capacitor/apply-notify-android.sh
           [ -f package.json ] || npm init -y
           [ -f capacitor.config.json ] || printf '%s\n' '{ "appId": "ru.cashmax.app", "appName": "CashMax", "webDir": "www" }' > capacitor.config.json
           npm install
           npm install --save-dev @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
           npx cap add android
-          bash capacitor/apply-nfc-android.sh
           npx cap sync android
       - name: Сохранить приложение в репозиторий (для будущих сборок без внешних ссылок)
         run: |
-          [ -f CashMax.html ] && [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "2e14400f2506799b1128e52a1800a593" ] || exit 0
+          [ -f CashMax.html ] && [ "$(md5sum CashMax.html | cut -d' ' -f1)" = "2c15f43392cf6c4cc6b64d3d756a0fe7" ] || exit 0
           git config user.email "cashmax-bot@users.noreply.github.com"
           git config user.name "cashmax-bot"
           git add CashMax.html
           if ! git diff --cached --quiet; then
-            git commit -m "app: CashMax.html v2.5.1 — OCR категорий, постоянная копия для сборок"
+            git commit -m "app: CashMax.html v2.6.0 — напоминания и поиск скидок, постоянная копия для сборок"
             git push origin main || echo 'push не удался — приложение остаётся на dpaste'
           else
             echo 'CashMax.html уже в репозитории'
